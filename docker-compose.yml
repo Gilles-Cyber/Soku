@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: soku
+      POSTGRES_PASSWORD: soku
+      POSTGRES_DB: soku
+    ports:
+      - "5432:5432"
+    volumes:
+      - soku_pgdata:/var/lib/postgresql/data
+
+volumes:
+  soku_pgdata:

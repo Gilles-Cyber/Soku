@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SOKU
 
-## Getting Started
+L'école, en mieux. SOKU réunit les cours, les devoirs, une IA tutrice, une banque d'épreuves, un espace parents avec annuaire de répétiteurs, et un chat inter-écoles — dans une seule application pensée pour les écoles.
 
-First, run the development server:
+## Stack
+
+Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · Prisma + PostgreSQL · Auth.js (NextAuth v5) · Framer Motion (`motion`) · Anthropic Claude API (IA tutrice) · Pusher (chat temps réel)
+
+## Démarrage
+
+1. Copier `.env.example` vers `.env` et renseigner au minimum `DATABASE_URL` et `NEXTAUTH_SECRET` (`openssl rand -base64 32`).
+2. Installer les dépendances :
+
+```bash
+npm install
+```
+
+3. Appliquer le schéma de base de données :
+
+```bash
+npx prisma migrate dev --name init
+```
+
+4. Peupler des données de démo (5 rôles : admin, enseignant, élèves, parent, répétiteur — mot de passe `password123`) :
+
+```bash
+npx prisma db seed
+```
+
+5. Lancer le serveur de développement :
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Ouvrir [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Comptes de démo
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Rôle | Email | Mot de passe |
+|---|---|---|
+| Admin d'école | admin@soku.demo | password123 |
+| Enseignant | prof.math@soku.demo | password123 |
+| Élève | eleve1@soku.demo | password123 |
+| Parent | parent@soku.demo | password123 |
+| Répétiteur | tuteur@soku.demo | password123 |
 
-## Learn More
+## Feuille de route
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Voir le plan de projet pour le détail des phases (fondations → cœur Classroom → espace parents/répétiteurs → IA tutrice → banque d'épreuves → chat social → gamification → durcissement).

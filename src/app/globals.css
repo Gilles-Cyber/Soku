@@ -1,26 +1,209 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:is(.dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --radius: 0.75rem;
+
+  /* ---- SOKU brand palette: marron (brun) + vert olive + bleu pétrole ---- */
+  --brand-brown-50: #f8f3ee;
+  --brand-brown-100: #ede0d3;
+  --brand-brown-200: #dbc0a5;
+  --brand-brown-300: #c39c74;
+  --brand-brown-400: #a8794f;
+  --brand-brown-500: #8a5f3b;
+  --brand-brown-600: #6f4b2e;
+  --brand-brown-700: #573a24;
+  --brand-brown-800: #422b1b;
+  --brand-brown-900: #2e1e13;
+
+  --brand-olive-50: #f3f6ec;
+  --brand-olive-100: #e2e9cd;
+  --brand-olive-200: #c6d49f;
+  --brand-olive-300: #a7bd71;
+  --brand-olive-400: #8ba64f;
+  --brand-olive-500: #6f8a3a;
+  --brand-olive-600: #576d2d;
+  --brand-olive-700: #435424;
+  --brand-olive-800: #333f1c;
+  --brand-olive-900: #242c14;
+
+  --brand-petrol-50: #eef6f6;
+  --brand-petrol-100: #d3e8e9;
+  --brand-petrol-200: #a3d0d2;
+  --brand-petrol-300: #70b3b7;
+  --brand-petrol-400: #3f9296;
+  --brand-petrol-500: #2a7478;
+  --brand-petrol-600: #1f5a5e;
+  --brand-petrol-700: #1a464a;
+  --brand-petrol-800: #163639;
+  --brand-petrol-900: #12282a;
+
+  --brand-gold-400: #d6a24a;
+  --brand-gold-500: #bf8a2f;
+
+  /* ---- semantic tokens (light) ---- */
+  --background: #fdfbf8;
+  --foreground: var(--brand-brown-900);
+
+  --card: #ffffff;
+  --card-foreground: var(--brand-brown-900);
+
+  --popover: #ffffff;
+  --popover-foreground: var(--brand-brown-900);
+
+  --primary: var(--brand-brown-600);
+  --primary-foreground: #fdfbf8;
+
+  --secondary: var(--brand-olive-500);
+  --secondary-foreground: #fdfbf8;
+
+  --accent: var(--brand-petrol-500);
+  --accent-foreground: #fdfbf8;
+
+  --muted: var(--brand-brown-50);
+  --muted-foreground: var(--brand-brown-600);
+
+  --destructive: #b3432f;
+  --destructive-foreground: #fdfbf8;
+
+  --success: var(--brand-olive-600);
+  --warning: var(--brand-gold-500);
+
+  --border: var(--brand-brown-100);
+  --input: var(--brand-brown-100);
+  --ring: var(--brand-petrol-400);
+}
+
+.dark {
+  --background: var(--brand-brown-900);
+  --foreground: var(--brand-brown-50);
+
+  --card: var(--brand-brown-800);
+  --card-foreground: var(--brand-brown-50);
+
+  --popover: var(--brand-brown-800);
+  --popover-foreground: var(--brand-brown-50);
+
+  --primary: var(--brand-brown-300);
+  --primary-foreground: var(--brand-brown-900);
+
+  --secondary: var(--brand-olive-400);
+  --secondary-foreground: var(--brand-brown-900);
+
+  --accent: var(--brand-petrol-300);
+  --accent-foreground: var(--brand-brown-900);
+
+  --muted: var(--brand-brown-800);
+  --muted-foreground: var(--brand-brown-200);
+
+  --destructive: #d9634c;
+  --destructive-foreground: var(--brand-brown-900);
+
+  --success: var(--brand-olive-300);
+  --warning: var(--brand-gold-400);
+
+  --border: var(--brand-brown-700);
+  --input: var(--brand-brown-700);
+  --ring: var(--brand-petrol-300);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
+  --font-display: var(--font-fredoka);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-brown-50: var(--brand-brown-50);
+  --color-brown-100: var(--brand-brown-100);
+  --color-brown-200: var(--brand-brown-200);
+  --color-brown-300: var(--brand-brown-300);
+  --color-brown-400: var(--brand-brown-400);
+  --color-brown-500: var(--brand-brown-500);
+  --color-brown-600: var(--brand-brown-600);
+  --color-brown-700: var(--brand-brown-700);
+  --color-brown-800: var(--brand-brown-800);
+  --color-brown-900: var(--brand-brown-900);
+
+  --color-olive-50: var(--brand-olive-50);
+  --color-olive-100: var(--brand-olive-100);
+  --color-olive-200: var(--brand-olive-200);
+  --color-olive-300: var(--brand-olive-300);
+  --color-olive-400: var(--brand-olive-400);
+  --color-olive-500: var(--brand-olive-500);
+  --color-olive-600: var(--brand-olive-600);
+  --color-olive-700: var(--brand-olive-700);
+  --color-olive-800: var(--brand-olive-800);
+  --color-olive-900: var(--brand-olive-900);
+
+  --color-petrol-50: var(--brand-petrol-50);
+  --color-petrol-100: var(--brand-petrol-100);
+  --color-petrol-200: var(--brand-petrol-200);
+  --color-petrol-300: var(--brand-petrol-300);
+  --color-petrol-400: var(--brand-petrol-400);
+  --color-petrol-500: var(--brand-petrol-500);
+  --color-petrol-600: var(--brand-petrol-600);
+  --color-petrol-700: var(--brand-petrol-700);
+  --color-petrol-800: var(--brand-petrol-800);
+  --color-petrol-900: var(--brand-petrol-900);
+
+  --color-gold-400: var(--brand-gold-400);
+  --color-gold-500: var(--brand-gold-500);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-background);
+  color: var(--color-foreground);
+}
+
+@layer utilities {
+  .bg-gradient-soku {
+    background-image: linear-gradient(
+      135deg,
+      var(--brand-brown-600) 0%,
+      var(--brand-brown-500) 45%,
+      var(--brand-petrol-500) 100%
+    );
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
