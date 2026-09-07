@@ -1,8 +1,13 @@
+import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Reveal } from "@/components/motion/reveal";
+import { prisma } from "@/lib/prisma";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { ROLE_LABEL } from "@/lib/nav";
+import { getParentChildrenOverview } from "@/lib/parent";
+import { ChildOverviewCard } from "@/components/parent/child-overview-card";
 
 const WELCOME_COPY: Record<string, { title: string; subtitle: string }> = {
   SCHOOL_ADMIN: {
@@ -45,18 +50,166 @@ export default async function DashboardPage() {
         </div>
       </Reveal>
 
+      <DashboardBody role={session.user.role} userId={session.user.id} schoolId={session.user.schoolId} />
+    </div>
+  );
+}
+
+async function DashboardBody({
+  role,
+  userId,
+  schoolId,
+}: {
+  role: string;
+  userId: string;
+  schoolId: string | null;
+}) {
+  if (role === "PARENT") {
+    const overviews = await getParentChildrenOverview(userId);
+    if (overviews.length === 0) {
+      return (
+        <Reveal delay={0.1}>
+          <Card>
+            <CardContent className="py-10 text-center text-sm text-muted-foreground">
+              Aucun enfant lié à votre compte pour le moment.
+            </CardContent>
+          </Card>
+        </Reveal>
+      );
+    }
+    return (
+      <Stagger className="grid gap-4 sm:grid-cols-2">
+        {overviews.map((o) => (
+          <StaggerItem key={o.student.userId}>
+            <ChildOverviewCard overview={o} />
+          </StaggerItem>
+        ))}
+      </Stagger>
+    );
+  }
+
+  if (role === "TEACHER") {
+    const classes = await prisma.classRoom.findMany({
+      where: { teacher: { userId }, archived: false },
+      include: { _count: { select: { enrollments: true } } },
+      orderBy: { createdAt: "desc" },
+      take: 4,
+    });
+    return (
       <Reveal delay={0.1}>
         <Card>
           <CardHeader>
-            <CardTitle>Phase 0 — Fondations</CardTitle>
-            <CardDescription>
-              L&apos;authentification, les rôles et le système de design SOKU sont en place.
-              Les classes, devoirs, l&apos;IA tutrice, la banque d&apos;épreuves, le chat et la
-              gamification arrivent dans les prochaines phases.
-            </CardDescription>
+            <CardTitle>Vos classes</CardTitle>
           </CardHeader>
+          <CardContent className="space-y-2">
+            {classes.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                <Link href="/classes" className="text-accent hover:underline">
+                  Créez votre première classe →
+                </Link>
+              </p>
+            ) : (
+              classes.map((c) => (
+                <Link
+                  key={c.id}
+                  href={`/classes/${c.id}`}
+                  className="flex items-center justify-between rounded-lg px-3 py-2 text-sm hover:bg-muted"
+                >
+                  <span className="font-medium text-foreground">{c.name}</span>
+                  <Badge variant="outline">{c._count.enrollments} élève(s)</Badge>
+                </Link>
+              ))
+            )}
+          </CardContent>
         </Card>
       </Reveal>
-    </div>
-  );
+    );
+  }
+
+  if (role === "STUDENT") {
+    const enrollments = await prisma.enrollment.findMany({
+      where: { userId },
+      include: { classRoom: true },
+      take: 4,
+      orderBy: { joinedAt: "desc" },
+    });
+    return (
+      <Reveal delay={0.1}>
+        <Card>
+          <CardHeader>
+            <CardTitle>Vos classes</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {enrollments.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                <Link href="/classes" className="text-accent hover:underline">
+                  Rejoignez votre première classe →
+                </Link>
+              </p>
+            ) : (
+              enrollments.map((e) => (
+                <Link
+                  key={e.id}
+                  href={`/classes/${e.classRoomId}`}
+                  className="flex items-center justify-between rounded-lg px-3 py-2 text-sm hover:bg-muted"
+                >
+                  <span className="font-medium text-foreground">{e.classRoom.name}</span>
+                  <Badge variant="outline">{e.classRoom.subject}</Badge>
+                </Link>
+              ))
+            )}
+          </CardContent>
+        </Card>
+      </Reveal>
+    );
+  }
+
+  if (role === "SCHOOL_ADMIN" && schoolId) {
+    const [classCount, userCount] = await Promise.all([
+      prisma.classRoom.count({ where: { schoolId } }),
+      prisma.user.count({ where: { schoolId } }),
+    ]);
+    return (
+      <Reveal delay={0.1}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Card>
+            <CardContent className="pt-6">
+              <p className="text-3xl font-bold text-primary">{classCount}</p>
+              <p className="text-sm text-muted-foreground">Classes</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="pt-6">
+              <p className="text-3xl font-bold text-primary">{userCount}</p>
+              <p className="text-sm text-muted-foreground">Membres de l&apos;école</p>
+            </CardContent>
+          </Card>
+        </div>
+      </Reveal>
+    );
+  }
+
+  if (role === "TUTOR") {
+    const profile = await prisma.tutorProfile.findUnique({ where: { userId } });
+    const pendingCount = profile
+      ? await prisma.tutorContact.count({ where: { tutorId: profile.id, status: "PENDING" } })
+      : 0;
+    return (
+      <Reveal delay={0.1}>
+        <Card>
+          <CardContent className="flex items-center justify-between pt-6">
+            <div>
+              <p className="text-sm text-muted-foreground">Demandes en attente</p>
+              <p className="text-2xl font-bold text-primary">{pendingCount}</p>
+            </div>
+            <Link href="/tutor-inbox" className="text-sm text-accent hover:underline">
+              Voir les demandes →
+            </Link>
+          </CardContent>
+        </Card>
+      </Reveal>
+    );
+  }
+
+  return null;
 }

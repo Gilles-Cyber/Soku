@@ -13,6 +13,7 @@ import {
   CalendarDays,
   UserSearch,
   Inbox,
+  UserCircle,
 } from "lucide-react";
 
 export type NavItem = {
@@ -50,6 +51,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   TUTOR: [
     { label: "Tableau de bord", href: "/dashboard", icon: LayoutDashboard },
     { label: "Demandes reçues", href: "/tutor-inbox", icon: Inbox },
+    { label: "Mon profil", href: "/tutor-profile", icon: UserCircle },
   ],
 };
 
