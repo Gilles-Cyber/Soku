@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LogoBadge } from "@/components/brand/logo-mark";
 
 export default function MarketingLayout({
   children,
@@ -10,9 +11,7 @@ export default function MarketingLayout({
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           <Link href="/" className="flex items-center gap-2 font-display text-xl font-bold text-primary">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-soku text-sm font-bold text-white">
-              S
-            </span>
+            <LogoBadge className="h-8 w-8 shrink-0" />
             SOKU
           </Link>
           <nav className="flex items-center gap-2">

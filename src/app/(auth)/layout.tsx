@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LogoBadge } from "@/components/brand/logo-mark";
 
 export default function AuthLayout({
   children,
@@ -16,9 +17,7 @@ export default function AuthLayout({
           href="/"
           className="mb-8 flex items-center justify-center gap-2 font-display text-xl font-bold text-primary"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-soku text-sm font-bold text-white">
-            S
-          </span>
+          <LogoBadge className="h-8 w-8 shrink-0" />
           SOKU
         </Link>
         {children}
