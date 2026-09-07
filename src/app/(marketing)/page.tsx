@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card";
+import { HeroBackground } from "@/components/marketing/hero-background";
 
 const features = [
   {
@@ -59,10 +60,7 @@ export default function MarketingHome() {
   return (
     <>
       <section className="relative overflow-hidden">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-32 left-1/2 h-[36rem] w-[36rem] -translate-x-1/2 rounded-full bg-gradient-soku opacity-20 blur-3xl"
-        />
+        <HeroBackground />
         <div className="relative mx-auto max-w-5xl px-6 py-24 text-center sm:py-32">
           <Reveal>
             <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-sm font-medium text-muted-foreground shadow-sm">
