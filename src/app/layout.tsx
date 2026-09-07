@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Fredoka } from "next/font/google";
 import { Providers } from "@/components/providers";
 import "./globals.css";
@@ -23,6 +23,15 @@ export const metadata: Metadata = {
   title: "SOKU — L'école, en mieux",
   description:
     "SOKU réunit les cours, les devoirs, une IA tutrice, une banque d'épreuves, un espace parents avec annuaire de répétiteurs, et un chat inter-écoles.",
+  appleWebApp: {
+    capable: true,
+    title: "SOKU",
+    statusBarStyle: "black-translucent",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#6f4b2e",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
