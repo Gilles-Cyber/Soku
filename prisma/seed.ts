@@ -32,11 +32,21 @@ async function main() {
     },
   });
 
-  const admin = await upsertUser({
+  await upsertUser({
     email: "admin@soku.demo",
     name: "Awa Ndiaye",
     role: "SCHOOL_ADMIN",
     schoolId: school.id,
+  });
+
+  const otherSchool = await prisma.school.upsert({
+    where: { id: "demo-school-2" },
+    update: {},
+    create: {
+      id: "demo-school-2",
+      name: "Collège Excellence",
+      address: "5 avenue de la Paix, Thiès",
+    },
   });
 
   const teacher = await upsertUser({
@@ -52,12 +62,13 @@ async function main() {
   });
 
   const studentEmails = [
-    { email: "eleve1@soku.demo", name: "Fatou Sow" },
-    { email: "eleve2@soku.demo", name: "Ibrahima Ba" },
+    { email: "eleve1@soku.demo", name: "Fatou Sow", schoolId: school.id },
+    { email: "eleve2@soku.demo", name: "Ibrahima Ba", schoolId: school.id },
+    { email: "eleve3@soku.demo", name: "Sokhna Diagne", schoolId: otherSchool.id },
   ];
   const students = [];
   for (const s of studentEmails) {
-    const user = await upsertUser({ ...s, role: "STUDENT", schoolId: school.id });
+    const user = await upsertUser({ ...s, role: "STUDENT" });
     await prisma.studentProfile.upsert({
       where: { userId: user.id },
       update: {},
@@ -112,10 +123,77 @@ async function main() {
     },
   });
 
+  const teacherUser = await prisma.user.findUnique({ where: { email: "prof.math@soku.demo" } });
+  if (teacherUser) {
+    await prisma.examArchive.upsert({
+      where: { id: "demo-exam-1" },
+      update: {},
+      create: {
+        id: "demo-exam-1",
+        title: "Bac Blanc Mathématiques",
+        subject: "Mathématiques",
+        level: "Terminale S",
+        year: 2025,
+        tags: ["bac blanc", "dérivées", "probabilités"],
+        fileUrl: "/uploads/exams/demo-placeholder.pdf",
+        uploadedById: teacherUser.id,
+        schoolId: school.id,
+      },
+    });
+    await prisma.examArchive.upsert({
+      where: { id: "demo-exam-2" },
+      update: {},
+      create: {
+        id: "demo-exam-2",
+        title: "Contrôle Continu - Fonctions",
+        subject: "Mathématiques",
+        level: "Première",
+        year: 2024,
+        tags: ["fonctions", "contrôle continu"],
+        fileUrl: "/uploads/exams/demo-placeholder.pdf",
+        uploadedById: teacherUser.id,
+        schoolId: school.id,
+      },
+    });
+  }
+
+  const discoveryTopics = ["Aide en Mathématiques", "Révisions Bac 2026", "Entraide Sciences"];
+  const discoveryRooms = [];
+  for (const topic of discoveryTopics) {
+    const room = await prisma.chatRoom.upsert({
+      where: { id: `demo-discovery-${topic}` },
+      update: {},
+      create: { id: `demo-discovery-${topic}`, type: "DISCOVERY", topic },
+    });
+    discoveryRooms.push(room);
+  }
+
+  if (discoveryRooms[0] && students[0] && students[2]) {
+    const existing = await prisma.chatMessage.findFirst({
+      where: { chatRoomId: discoveryRooms[0].id },
+    });
+    if (!existing) {
+      await prisma.chatMessage.create({
+        data: {
+          chatRoomId: discoveryRooms[0].id,
+          senderId: students[0].id,
+          body: "Salut ! Quelqu'un a compris l'exercice 4 sur les suites ?",
+        },
+      });
+      await prisma.chatMessage.create({
+        data: {
+          chatRoomId: discoveryRooms[0].id,
+          senderId: students[2].id,
+          body: "Oui, il faut montrer que la suite est décroissante et minorée. Je peux t'expliquer !",
+        },
+      });
+    }
+  }
+
   console.log("Seed terminé. Comptes de démo (mot de passe: password123):");
   console.log("- admin@soku.demo (Admin d'école)");
   console.log("- prof.math@soku.demo (Enseignant)");
-  console.log("- eleve1@soku.demo / eleve2@soku.demo (Élèves)");
+  console.log("- eleve1@soku.demo / eleve2@soku.demo / eleve3@soku.demo (Élèves, école 2 pour eleve3)");
   console.log("- parent@soku.demo (Parent)");
   console.log("- tuteur@soku.demo (Répétiteur)");
 }

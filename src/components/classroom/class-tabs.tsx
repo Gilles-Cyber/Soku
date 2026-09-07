@@ -11,6 +11,7 @@ export function ClassTabs({ classId }: { classId: string }) {
     { label: "Flux", href: base },
     { label: "Travaux", href: `${base}/assignments` },
     { label: "Personnes", href: `${base}/people` },
+    { label: "Chat", href: `${base}/chat` },
   ];
 
   return (

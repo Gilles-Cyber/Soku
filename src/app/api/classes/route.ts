@@ -42,7 +42,12 @@ export async function POST(req: Request) {
         joinCode,
         schoolId: session.user.schoolId,
         teacherId: teacherProfile.id,
-        chatRoom: { create: { type: "CLASS" } },
+        chatRoom: {
+          create: {
+            type: "CLASS",
+            members: { create: [{ userId: session.user.id }] },
+          },
+        },
       },
     });
 
