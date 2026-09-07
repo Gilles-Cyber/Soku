@@ -194,6 +194,65 @@ async function main() {
     }
   }
 
+  const achievements = [
+    {
+      code: "FIRST_SUBMISSION",
+      title: "Premier pas",
+      description: "Rendre son premier devoir",
+      iconKey: "clipboard-check",
+      xpReward: 20,
+    },
+    {
+      code: "STREAK_3",
+      title: "Sur ma lancée",
+      description: "3 jours d'activité consécutifs",
+      iconKey: "flame",
+      xpReward: 30,
+    },
+    {
+      code: "STREAK_7",
+      title: "Semaine studieuse",
+      description: "7 jours d'activité consécutifs",
+      iconKey: "flame",
+      xpReward: 70,
+    },
+    {
+      code: "FIRST_AI_CHAT",
+      title: "Curieux·se",
+      description: "Poser sa première question à l'IA tutrice",
+      iconKey: "sparkles",
+      xpReward: 15,
+    },
+    {
+      code: "TOP_GRADE",
+      title: "Sans faute",
+      description: "Obtenir la note maximale à un devoir",
+      iconKey: "trophy",
+      xpReward: 50,
+    },
+  ];
+  for (const a of achievements) {
+    await prisma.achievement.upsert({ where: { code: a.code }, update: {}, create: a });
+  }
+
+  if (students[0]) {
+    const firstSubmissionAchievement = await prisma.achievement.findUnique({
+      where: { code: "FIRST_SUBMISSION" },
+    });
+    if (firstSubmissionAchievement) {
+      await prisma.userAchievement.upsert({
+        where: {
+          userId_achievementId: {
+            userId: students[0].id,
+            achievementId: firstSubmissionAchievement.id,
+          },
+        },
+        update: {},
+        create: { userId: students[0].id, achievementId: firstSubmissionAchievement.id },
+      });
+    }
+  }
+
   console.log("Seed terminé. Comptes de démo (mot de passe: password123):");
   console.log("- admin@soku.demo (Admin d'école)");
   console.log("- prof.math@soku.demo (Enseignant)");

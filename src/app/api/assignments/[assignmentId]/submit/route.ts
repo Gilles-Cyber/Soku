@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getClassAccess } from "@/lib/classroom";
 import { submitAssignmentSchema } from "@/lib/validators/classroom";
+import { onAssignmentSubmitted } from "@/lib/gamification";
 
 export async function POST(
   req: Request,
@@ -62,7 +63,9 @@ export async function POST(
       },
     });
 
-    return NextResponse.json(submission);
+    const gamification = await onAssignmentSubmitted(session.user.id, { late: submission.late });
+
+    return NextResponse.json({ ...submission, gamification });
   } catch (error) {
     console.error("[assignments:submit]", error);
     return NextResponse.json(

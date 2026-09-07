@@ -127,40 +127,62 @@ async function DashboardBody({
   }
 
   if (role === "STUDENT") {
-    const enrollments = await prisma.enrollment.findMany({
-      where: { userId },
-      include: { classRoom: true },
-      take: 4,
-      orderBy: { joinedAt: "desc" },
-    });
+    const [enrollments, studentProfile] = await Promise.all([
+      prisma.enrollment.findMany({
+        where: { userId },
+        include: { classRoom: true },
+        take: 4,
+        orderBy: { joinedAt: "desc" },
+      }),
+      prisma.studentProfile.findUnique({ where: { userId } }),
+    ]);
     return (
-      <Reveal delay={0.1}>
-        <Card>
-          <CardHeader>
-            <CardTitle>Vos classes</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {enrollments.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                <Link href="/classes" className="text-accent hover:underline">
-                  Rejoignez votre première classe →
-                </Link>
-              </p>
-            ) : (
-              enrollments.map((e) => (
-                <Link
-                  key={e.id}
-                  href={`/classes/${e.classRoomId}`}
-                  className="flex items-center justify-between rounded-lg px-3 py-2 text-sm hover:bg-muted"
-                >
-                  <span className="font-medium text-foreground">{e.classRoom.name}</span>
-                  <Badge variant="outline">{e.classRoom.subject}</Badge>
-                </Link>
-              ))
-            )}
-          </CardContent>
-        </Card>
-      </Reveal>
+      <div className="space-y-4">
+        {studentProfile && (
+          <Reveal delay={0.05}>
+            <Link href="/achievements">
+              <Card className="transition-shadow hover:shadow-md">
+                <CardContent className="flex items-center justify-between pt-6">
+                  <div>
+                    <p className="text-xs text-muted-foreground">Niveau {studentProfile.level}</p>
+                    <p className="text-lg font-bold text-primary">{studentProfile.xp} XP</p>
+                  </div>
+                  {studentProfile.streakDays > 0 && (
+                    <Badge variant="warning">{studentProfile.streakDays} jours de suite</Badge>
+                  )}
+                </CardContent>
+              </Card>
+            </Link>
+          </Reveal>
+        )}
+        <Reveal delay={0.1}>
+          <Card>
+            <CardHeader>
+              <CardTitle>Vos classes</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {enrollments.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  <Link href="/classes" className="text-accent hover:underline">
+                    Rejoignez votre première classe →
+                  </Link>
+                </p>
+              ) : (
+                enrollments.map((e) => (
+                  <Link
+                    key={e.id}
+                    href={`/classes/${e.classRoomId}`}
+                    className="flex items-center justify-between rounded-lg px-3 py-2 text-sm hover:bg-muted"
+                  >
+                    <span className="font-medium text-foreground">{e.classRoom.name}</span>
+                    <Badge variant="outline">{e.classRoom.subject}</Badge>
+                  </Link>
+                ))
+              )}
+            </CardContent>
+          </Card>
+        </Reveal>
+      </div>
     );
   }
 

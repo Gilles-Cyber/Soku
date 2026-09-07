@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { anthropic, AI_TUTOR_MODEL } from "@/lib/ai/client";
 import { buildSystemPrompt } from "@/lib/ai/prompts";
 import { checkAndIncrementDailyAiUsage } from "@/lib/ai/rateLimit";
+import { onFirstAiConversation } from "@/lib/gamification";
 import type Anthropic from "@anthropic-ai/sdk";
 
 export const runtime = "nodejs";
@@ -60,6 +61,7 @@ export async function POST(req: Request) {
         title: message.slice(0, 60),
       },
     });
+    await onFirstAiConversation(session.user.id);
   }
 
   const priorMessages = await prisma.aiMessage.findMany({

@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getClassAccess } from "@/lib/classroom";
 import { gradeSubmissionSchema } from "@/lib/validators/classroom";
+import { onPerfectGrade } from "@/lib/gamification";
 
 export async function POST(
   req: Request,
@@ -69,7 +70,12 @@ export async function POST(
       },
     });
 
-    return NextResponse.json(grade);
+    let achievementUnlocked = null;
+    if (parsed.data.score >= submission.assignment.pointsPossible) {
+      achievementUnlocked = await onPerfectGrade(submission.studentId);
+    }
+
+    return NextResponse.json({ ...grade, achievementUnlocked });
   } catch (error) {
     console.error("[submissions:grade]", error);
     return NextResponse.json(
