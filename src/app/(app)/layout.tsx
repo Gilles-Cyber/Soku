@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { Sidebar } from "@/components/layout/sidebar";
 import { SignOutButton } from "@/components/layout/sign-out-button";
-import { NAV_BY_ROLE, ROLE_LABEL } from "@/lib/nav";
+import { ROLE_LABEL } from "@/lib/nav";
 
 export default async function AppLayout({
   children,
@@ -14,8 +14,6 @@ export default async function AppLayout({
     redirect("/login");
   }
 
-  const items = NAV_BY_ROLE[session.user.role];
-
   return (
     <div className="flex min-h-full flex-1">
       <aside className="hidden w-64 shrink-0 border-r border-border bg-card/50 md:flex md:flex-col">
@@ -26,7 +24,7 @@ export default async function AppLayout({
           SOKU
         </div>
         <div className="flex-1 overflow-y-auto">
-          <Sidebar items={items} />
+          <Sidebar role={session.user.role} />
         </div>
         <div className="border-t border-border p-3">
           <div className="mb-1 px-3 text-sm font-semibold text-foreground">

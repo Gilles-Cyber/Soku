@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { NavItem } from "@/lib/nav";
+import type { Role } from "@prisma/client";
+import { NAV_BY_ROLE } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
-export function Sidebar({ items }: { items: NavItem[] }) {
+export function Sidebar({ role }: { role: Role }) {
   const pathname = usePathname();
+  const items = NAV_BY_ROLE[role];
 
   return (
     <nav className="flex flex-col gap-1 p-3">
