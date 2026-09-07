@@ -157,13 +157,17 @@ async function main() {
     });
   }
 
-  const discoveryTopics = ["Aide en Mathématiques", "Révisions Bac 2026", "Entraide Sciences"];
+  const discoveryTopics = [
+    { id: "demo-discovery-maths", topic: "Aide en Mathématiques" },
+    { id: "demo-discovery-bac2026", topic: "Révisions Bac 2026" },
+    { id: "demo-discovery-sciences", topic: "Entraide Sciences" },
+  ];
   const discoveryRooms = [];
-  for (const topic of discoveryTopics) {
+  for (const { id, topic } of discoveryTopics) {
     const room = await prisma.chatRoom.upsert({
-      where: { id: `demo-discovery-${topic}` },
+      where: { id },
       update: {},
-      create: { id: `demo-discovery-${topic}`, type: "DISCOVERY", topic },
+      create: { id, type: "DISCOVERY", topic },
     });
     discoveryRooms.push(room);
   }

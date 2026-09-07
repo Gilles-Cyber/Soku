@@ -24,7 +24,11 @@ export function useChatRoom(roomId: string, initialMessages: ChatRoomMessage[]) 
       if (!res.ok) return;
       const data: { messages: ChatRoomMessage[] } = await res.json();
       if (data.messages.length > 0) {
-        setMessages((prev) => [...prev, ...data.messages]);
+        setMessages((prev) => {
+          const knownIds = new Set(prev.map((m) => m.id));
+          const fresh = data.messages.filter((m) => !knownIds.has(m.id));
+          return fresh.length > 0 ? [...prev, ...fresh] : prev;
+        });
         lastIdRef.current = data.messages[data.messages.length - 1].id;
       }
     } catch {
@@ -49,7 +53,7 @@ export function useChatRoom(roomId: string, initialMessages: ChatRoomMessage[]) 
         });
         if (!res.ok) return;
         const message: ChatRoomMessage = await res.json();
-        setMessages((prev) => [...prev, message]);
+        setMessages((prev) => (prev.some((m) => m.id === message.id) ? prev : [...prev, message]));
         lastIdRef.current = message.id;
       } finally {
         setSending(false);
