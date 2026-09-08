@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { anthropic, AI_TUTOR_MODEL } from "@/lib/ai/client";
+import { genAI, AI_TUTOR_MODEL } from "@/lib/ai/client";
 import { buildSystemPrompt } from "@/lib/ai/prompts";
 import { checkAndIncrementDailyAiUsage } from "@/lib/ai/rateLimit";
 import { onFirstAiConversation } from "@/lib/gamification";
-import type Anthropic from "@anthropic-ai/sdk";
+import type { Content } from "@google/genai";
 
 export const runtime = "nodejs";
 
@@ -73,12 +73,12 @@ export async function POST(req: Request) {
     data: { conversationId: conversation.id, role: "user", content: message },
   });
 
-  const history: Anthropic.MessageParam[] = [
+  const history: Content[] = [
     ...priorMessages.map((m) => ({
-      role: m.role as "user" | "assistant",
-      content: m.content,
+      role: m.role === "assistant" ? "model" : "user",
+      parts: [{ text: m.content }],
     })),
-    { role: "user" as const, content: message },
+    { role: "user", parts: [{ text: message }] },
   ];
 
   const systemPrompt = buildSystemPrompt(
@@ -94,20 +94,22 @@ export async function POST(req: Request) {
       let fullText = "";
 
       try {
-        const anthropicStream = anthropic.messages.stream({
+        const geminiStream = await genAI.models.generateContentStream({
           model: AI_TUTOR_MODEL,
-          max_tokens: 2048,
-          system: systemPrompt,
-          output_config: { effort: "medium" },
-          messages: history,
+          contents: history,
+          config: {
+            systemInstruction: systemPrompt,
+            maxOutputTokens: 2048,
+          },
         });
 
-        anthropicStream.on("text", (delta) => {
-          fullText += delta;
-          controller.enqueue(encoder.encode(delta));
-        });
-
-        await anthropicStream.finalMessage();
+        for await (const chunk of geminiStream) {
+          const delta = chunk.text ?? "";
+          if (delta) {
+            fullText += delta;
+            controller.enqueue(encoder.encode(delta));
+          }
+        }
 
         await prisma.aiMessage.create({
           data: { conversationId: conversationIdForHeader, role: "assistant", content: fullText },

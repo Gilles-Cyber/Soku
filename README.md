@@ -4,7 +4,7 @@ L'école, en mieux. SOKU réunit les cours, les devoirs, une IA tutrice, une ban
 
 ## Stack
 
-Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · Prisma + PostgreSQL · Auth.js (NextAuth v5) · Framer Motion (`motion`) · Anthropic Claude API (IA tutrice) · Pusher (chat temps réel)
+Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · Prisma + PostgreSQL · Auth.js (NextAuth v5) · Framer Motion (`motion`) · Google Gemini API (IA tutrice) · chat en polling (pas de dépendance externe pour l'instant)
 
 ## Démarrage
 
