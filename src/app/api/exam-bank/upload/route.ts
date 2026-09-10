@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { examUploadSchema } from "@/lib/validators/exam-bank";
-import { saveUploadedFile } from "@/lib/storage/local";
+import { saveUploadedFile } from "@/lib/storage/supabase";
 
 const ALLOWED_TYPES = new Set(["application/pdf", "image/png", "image/jpeg"]);
 const MAX_SIZE_BYTES = 15 * 1024 * 1024;

@@ -3,7 +3,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(
-  req: Request,
+  _req: Request,
   { params }: { params: Promise<{ examId: string }> }
 ) {
   const session = await auth();
@@ -12,10 +12,14 @@ export async function GET(
   }
 
   const { examId } = await params;
-  const exam = await prisma.examArchive.update({
-    where: { id: examId },
-    data: { downloadCount: { increment: 1 } },
-  });
-
-  return NextResponse.redirect(new URL(exam.fileUrl, req.url));
+  try {
+    const exam = await prisma.examArchive.update({
+      where: { id: examId },
+      data: { downloadCount: { increment: 1 } },
+    });
+    return NextResponse.redirect(exam.fileUrl);
+  } catch (error) {
+    console.error("[exam-bank:download]", error);
+    return NextResponse.json({ error: "Épreuve introuvable." }, { status: 404 });
+  }
 }
