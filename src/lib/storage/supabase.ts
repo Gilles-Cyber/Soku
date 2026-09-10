@@ -28,9 +28,14 @@ if (process.env.NODE_ENV !== "production") globalForSupabase.supabaseAdmin = sup
 export async function saveUploadedFile(file: File, subdir: string) {
   const ext = path.extname(file.name);
   const fileName = `${subdir}/${randomUUID()}${ext}`;
-  const buffer = Buffer.from(await file.arrayBuffer());
 
-  const { error } = await supabaseAdmin.storage.from(BUCKET).upload(fileName, buffer, {
+  // Upload a Blob, not a raw Node Buffer — Buffers intermittently fail against
+  // Supabase Storage under Node's native fetch (undici), especially for larger
+  // files, surfacing only as a generic "fetch failed" with no useful detail.
+  const arrayBuffer = await file.arrayBuffer();
+  const blob = new Blob([arrayBuffer], { type: file.type });
+
+  const { error } = await supabaseAdmin.storage.from(BUCKET).upload(fileName, blob, {
     contentType: file.type,
     upsert: false,
   });
@@ -40,6 +45,6 @@ export async function saveUploadedFile(file: File, subdir: string) {
 
   return {
     url: data.publicUrl,
-    sizeBytes: buffer.byteLength,
+    sizeBytes: arrayBuffer.byteLength,
   };
 }
