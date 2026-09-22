@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { Sidebar } from "@/components/layout/sidebar";
+import { MobileNav } from "@/components/layout/mobile-nav";
 import { SignOutButton } from "@/components/layout/sign-out-button";
 import { LogoBadge } from "@/components/brand/logo-mark";
 import { ROLE_LABEL } from "@/lib/nav";
@@ -43,8 +44,9 @@ export default async function AppLayout({
           </span>
           <SignOutButton />
         </header>
-        <main className="flex-1 bg-background p-6">{children}</main>
+        <main className="flex-1 bg-background p-6 pb-24 md:pb-6">{children}</main>
       </div>
+      <MobileNav role={session.user.role} />
     </div>
   );
 }
