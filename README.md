@@ -18,7 +18,7 @@ npm install
 3. Appliquer le schéma de base de données :
 
 ```bash
-npx prisma migrate dev --name init
+npm run db:migrate
 ```
 
 4. Peupler des données de démo (5 rôles : admin, enseignant, élèves, parent, répétiteur — mot de passe `password123`) :
@@ -34,6 +34,17 @@ npm run dev
 ```
 
 Ouvrir [http://localhost:3000](http://localhost:3000).
+
+## Recréer une base de données (nouveau projet Supabase)
+
+1. Créer un projet sur supabase.com, puis dans **Connect** récupérer :
+   - `DATABASE_URL` = *Transaction pooler* (port 6543), en ajoutant `?pgbouncer=true` à la fin
+   - `DIRECT_URL` = *Session pooler* (port 5432)
+2. Dans **Project Settings > Data API / API Keys** : `SUPABASE_URL` et `SUPABASE_SERVICE_ROLE_KEY`.
+3. Dans **Storage**, créer un bucket **public** nommé `soku-uploads`.
+4. Mettre ces 4 variables dans `.env` en local et dans Vercel (*Settings > Environment Variables*).
+5. Créer les tables : `npm run db:migrate`. Sur Vercel, c'est fait automatiquement à chaque déploiement (script `vercel-build`) — il suffit de redéployer.
+6. (Optionnel) Comptes de démo : `npm run db:seed`, lancé une fois en local avec le `.env` pointant sur la nouvelle base.
 
 ## Comptes de démo
 
