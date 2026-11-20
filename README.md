@@ -44,7 +44,8 @@ Ouvrir [http://localhost:3000](http://localhost:3000).
 3. Dans **Storage**, créer un bucket **public** nommé `soku-uploads`.
 4. Mettre ces 4 variables dans `.env` en local et dans Vercel (*Settings > Environment Variables*).
 5. Créer les tables : `npm run db:migrate`. Sur Vercel, c'est fait automatiquement à chaque déploiement (script `vercel-build`) — il suffit de redéployer.
-6. (Optionnel) Comptes de démo : `npm run db:seed`, lancé une fois en local avec le `.env` pointant sur la nouvelle base.
+6. Ajouter `CRON_SECRET` dans Vercel (`openssl rand -base64 32`) : une tâche planifiée quotidienne (`vercel.json` → `/api/cron/keep-alive`) fait une requête légère à la base pour que Supabase ne remette pas le projet en pause.
+7. (Optionnel) Comptes de démo : `npm run db:seed`, lancé une fois en local avec le `.env` pointant sur la nouvelle base.
 
 ## Comptes de démo
 
