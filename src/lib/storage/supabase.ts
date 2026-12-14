@@ -4,21 +4,24 @@ import path from "node:path";
 
 const BUCKET = "soku-uploads";
 
-const globalForSupabase = globalThis as unknown as {
-  supabaseAdmin: ReturnType<typeof createClient> | undefined;
-};
+const makeAdminClient = (url: string, key: string) => createClient(url, key, { auth: { persistSession: false } });
+
+let supabaseAdmin: ReturnType<typeof makeAdminClient> | undefined;
 
 /**
  * Server-only client using the service_role key — bypasses Row Level Security,
  * so this must never be imported into client components or exposed to the browser.
+ * Created on first use, not at import: `next build` loads this module to collect
+ * route config, and must not need the storage secrets to do so.
  */
-const supabaseAdmin =
-  globalForSupabase.supabaseAdmin ??
-  createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
-    auth: { persistSession: false },
-  });
-
-if (process.env.NODE_ENV !== "production") globalForSupabase.supabaseAdmin = supabaseAdmin;
+function getSupabaseAdmin() {
+  if (supabaseAdmin) return supabaseAdmin;
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw new Error("Stockage non configuré : SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY manquants.");
+  supabaseAdmin = makeAdminClient(url, key);
+  return supabaseAdmin;
+}
 
 /**
  * Uploads a File to the "soku-uploads" Supabase Storage bucket (public read) and
@@ -35,6 +38,7 @@ export async function saveUploadedFile(file: File, subdir: string) {
   const arrayBuffer = await file.arrayBuffer();
   const blob = new Blob([arrayBuffer], { type: file.type });
 
+  const supabaseAdmin = getSupabaseAdmin();
   const { error } = await supabaseAdmin.storage.from(BUCKET).upload(fileName, blob, {
     contentType: file.type,
     upsert: false,
