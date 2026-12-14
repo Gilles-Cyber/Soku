@@ -46,3 +46,6 @@ next-env.d.ts
 # local dev file uploads (dev-only storage — swap for R2/S3 in production)
 /public/uploads/*
 !/public/uploads/.gitkeep
+
+# base locale PGlite (développement sans Docker)
+/.pglite/

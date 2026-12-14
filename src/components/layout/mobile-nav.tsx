@@ -62,7 +62,7 @@ export function MobileNav({ role }: { role: Role }) {
         <DialogHeader>
           <DialogTitle>Plus</DialogTitle>
         </DialogHeader>
-        <div className="flex flex-col gap-1">
+        <div className="flex max-h-[65vh] flex-col gap-1 overflow-y-auto">
           {overflow.map((item) => (
             <Link
               key={item.href}

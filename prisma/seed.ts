@@ -1,5 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { seedGestion, seedOtherSchool } from "./seed-gestion";
 
 const prisma = new PrismaClient();
 
@@ -8,7 +9,7 @@ const DEMO_PASSWORD = "password123";
 async function upsertUser(data: {
   email: string;
   name: string;
-  role: "SCHOOL_ADMIN" | "TEACHER" | "STUDENT" | "PARENT" | "TUTOR";
+  role: "SCHOOL_ADMIN" | "TEACHER" | "STUDENT" | "PARENT" | "TUTOR" | "ACCOUNTANT" | "SECRETARY";
   schoolId?: string;
 }) {
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
@@ -28,7 +29,7 @@ async function main() {
     create: {
       id: "demo-school",
       name: "Lycée Démo SOKU",
-      address: "12 rue de l'École, Dakar",
+      address: "BP 1234, quartier Bastos, Yaoundé",
     },
   });
 
@@ -45,7 +46,7 @@ async function main() {
     create: {
       id: "demo-school-2",
       name: "Collège Excellence",
-      address: "5 avenue de la Paix, Thiès",
+      address: "Avenue Kennedy, Douala",
     },
   });
 
@@ -253,12 +254,18 @@ async function main() {
     }
   }
 
+  await seedGestion(prisma, { schoolId: school.id, password: DEMO_PASSWORD });
+  await seedOtherSchool(prisma, { schoolId: otherSchool.id, password: DEMO_PASSWORD });
+
   console.log("Seed terminé. Comptes de démo (mot de passe: password123):");
   console.log("- admin@soku.demo (Admin d'école)");
   console.log("- prof.math@soku.demo (Enseignant)");
   console.log("- eleve1@soku.demo / eleve2@soku.demo / eleve3@soku.demo (Élèves, école 2 pour eleve3)");
   console.log("- parent@soku.demo (Parent)");
   console.log("- tuteur@soku.demo (Répétiteur)");
+  console.log("- econome@soku.demo (Économe) / secretariat@soku.demo (Secrétariat)");
+  console.log("- prof.francais@soku.demo, prof.anglais@soku.demo… (Enseignants)");
+  console.log("- admin2@soku.demo (Admin de la 2e école, pour vérifier le cloisonnement)");
 }
 
 main()
