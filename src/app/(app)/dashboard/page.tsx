@@ -14,8 +14,16 @@ import { Notice } from "@/components/gestion/ui";
 
 const WELCOME_COPY: Record<string, { title: string; subtitle: string }> = {
   SCHOOL_ADMIN: {
-    title: "Pilotez votre école",
-    subtitle: "Créez des classes, invitez des enseignants et suivez l'activité.",
+    title: "Pilotez votre établissement",
+    subtitle: "Effectifs, notes, présences, frais de scolarité et vie de l'école, en un coup d'œil.",
+  },
+  ACCOUNTANT: {
+    title: "L'économat en un coup d'œil",
+    subtitle: "Encaissements du jour, recouvrement et relances des familles.",
+  },
+  SECRETARY: {
+    title: "Le secrétariat au quotidien",
+    subtitle: "Inscriptions, absences, discipline et communication avec les familles.",
   },
   TEACHER: {
     title: "Prêt pour vos classes ?",
@@ -45,7 +53,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   return (
     <div className="mx-auto max-w-5xl">
       {sp.acces === "refuse" && (
-        <Notice tone="warning">Vous n&apos;avez pas accÃ¨s Ã  cette page avec votre rÃ´le.</Notice>
+        <Notice tone="warning">Vous n&apos;avez pas accès à cette page avec votre rôle.</Notice>
       )}
       <Reveal>
         <div className="mb-8 rounded-2xl bg-gradient-soku p-8 text-white shadow-lg">
@@ -78,13 +86,14 @@ async function DashboardBody({
         href="/mes-enfants"
         className="mb-4 flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3 text-sm font-medium hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        Bulletins, absences, emploi du temps et frais de scolaritÃ©
+        Bulletins, absences, emploi du temps et frais de scolarité
         <span className="text-primary">Mes enfants â†’</span>
       </Link>
     );
     if (overviews.length === 0) {
       return (
         <Reveal delay={0.1}>
+          {schoolLink}
           <Card>
             <CardContent className="py-10 text-center text-sm text-muted-foreground">
               Aucun enfant lié à votre compte pour le moment.
@@ -221,7 +230,7 @@ async function DashboardBody({
   }
 
   if (role === "SCHOOL_ADMIN" || role === "ACCOUNTANT" || role === "SECRETARY") {
-    // RÃ´le et Ã©cole relus en base (pas de confiance dans un JWT pÃ©rimÃ©).
+    // Rôle et école relus en base (pas de confiance dans un JWT périmé).
     const member = await loadSchoolMember(userId, ["SCHOOL_ADMIN", "ACCOUNTANT", "SECRETARY"]);
     if (member?.role === "ACCOUNTANT") return <AccountantDashboard schoolId={member.schoolId} />;
     if (member?.role === "SECRETARY") return <SecretaryDashboard schoolId={member.schoolId} />;
@@ -237,7 +246,7 @@ async function DashboardBody({
     return (
       <Reveal delay={0.1}>
         <DirectionDashboard schoolId={schoolId} />
-        <h2 className="mb-3 mt-8 font-display text-lg font-bold">PÃ©dagogie en ligne</h2>
+        <h2 className="mb-3 mt-8 font-display text-lg font-bold">Pédagogie en ligne</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <Card>
             <CardContent className="pt-6">
