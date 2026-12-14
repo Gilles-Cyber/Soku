@@ -1,5 +1,5 @@
 import type { Role } from "@prisma/client";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { AccessError, loadSchoolMember, type SchoolMember } from "@/lib/school/member";
 
@@ -24,4 +24,18 @@ export async function requireSchoolPage(allowed: readonly Role[]): Promise<Schoo
   const member = await loadSchoolMember(session.user.id, allowed);
   if (!member) redirect("/dashboard?acces=refuse");
   return member;
+}
+
+/** Pour les pages : transforme un refus d'accès d'un service en 404 / redirection. */
+export async function guardPage<T>(promise: Promise<T>): Promise<T> {
+  try {
+    return await promise;
+  } catch (e) {
+    if (e instanceof AccessError) {
+      if (e.status === 404) notFound();
+      if (e.status === 401) redirect("/login");
+      redirect("/dashboard?acces=refuse");
+    }
+    throw e;
+  }
 }

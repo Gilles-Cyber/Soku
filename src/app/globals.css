@@ -207,3 +207,30 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---- Impression (bulletins, reçus, cartes, emplois du temps) ---- */
+@page {
+  size: A4;
+  margin: 10mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .print-page {
+    break-after: page;
+    page-break-after: always;
+  }
+  .print-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+  .avoid-break {
+    break-inside: avoid;
+  }
+}

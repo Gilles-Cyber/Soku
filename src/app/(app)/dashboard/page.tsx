@@ -8,6 +8,9 @@ import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { ROLE_LABEL } from "@/lib/nav";
 import { getParentChildrenOverview } from "@/lib/parent";
 import { ChildOverviewCard } from "@/components/parent/child-overview-card";
+import { loadSchoolMember } from "@/lib/school/member";
+import { AccountantDashboard, DirectionDashboard, SecretaryDashboard } from "@/components/gestion/dashboards";
+import { Notice } from "@/components/gestion/ui";
 
 const WELCOME_COPY: Record<string, { title: string; subtitle: string }> = {
   SCHOOL_ADMIN: {
@@ -32,14 +35,18 @@ const WELCOME_COPY: Record<string, { title: string; subtitle: string }> = {
   },
 };
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   const session = await auth();
   if (!session?.user) redirect("/login");
+  const sp = await searchParams;
 
-  const copy = WELCOME_COPY[session.user.role];
+  const copy = WELCOME_COPY[session.user.role] ?? WELCOME_COPY.STUDENT;
 
   return (
     <div className="mx-auto max-w-5xl">
+      {sp.acces === "refuse" && (
+        <Notice tone="warning">Vous n&apos;avez pas accÃ¨s Ã  cette page avec votre rÃ´le.</Notice>
+      )}
       <Reveal>
         <div className="mb-8 rounded-2xl bg-gradient-soku p-8 text-white shadow-lg">
           <p className="text-sm font-medium text-white/80">
@@ -66,6 +73,15 @@ async function DashboardBody({
 }) {
   if (role === "PARENT") {
     const overviews = await getParentChildrenOverview(userId);
+    const schoolLink = (
+      <Link
+        href="/mes-enfants"
+        className="mb-4 flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3 text-sm font-medium hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        Bulletins, absences, emploi du temps et frais de scolaritÃ©
+        <span className="text-primary">Mes enfants â†’</span>
+      </Link>
+    );
     if (overviews.length === 0) {
       return (
         <Reveal delay={0.1}>
@@ -78,13 +94,16 @@ async function DashboardBody({
       );
     }
     return (
-      <Stagger className="grid gap-4 sm:grid-cols-2">
-        {overviews.map((o) => (
-          <StaggerItem key={o.student.userId}>
-            <ChildOverviewCard overview={o} />
-          </StaggerItem>
-        ))}
-      </Stagger>
+      <>
+        {schoolLink}
+        <Stagger className="grid gap-4 sm:grid-cols-2">
+          {overviews.map((o) => (
+            <StaggerItem key={o.student.userId}>
+              <ChildOverviewCard overview={o} />
+            </StaggerItem>
+          ))}
+        </Stagger>
+      </>
     );
   }
 
@@ -97,6 +116,21 @@ async function DashboardBody({
     });
     return (
       <Reveal delay={0.1}>
+        <div className="mb-4 flex flex-wrap gap-2">
+          {[
+            { href: "/gestion/notes", label: "Saisir des notes" },
+            { href: "/gestion/presences", label: "Faire l'appel" },
+            { href: "/gestion/emploi-du-temps", label: "Mon emploi du temps" },
+          ].map((q) => (
+            <Link
+              key={q.href}
+              href={q.href}
+              className="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {q.label}
+            </Link>
+          ))}
+        </div>
         <Card>
           <CardHeader>
             <CardTitle>Vos classes</CardTitle>
@@ -186,6 +220,15 @@ async function DashboardBody({
     );
   }
 
+  if (role === "SCHOOL_ADMIN" || role === "ACCOUNTANT" || role === "SECRETARY") {
+    // RÃ´le et Ã©cole relus en base (pas de confiance dans un JWT pÃ©rimÃ©).
+    const member = await loadSchoolMember(userId, ["SCHOOL_ADMIN", "ACCOUNTANT", "SECRETARY"]);
+    if (member?.role === "ACCOUNTANT") return <AccountantDashboard schoolId={member.schoolId} />;
+    if (member?.role === "SECRETARY") return <SecretaryDashboard schoolId={member.schoolId} />;
+    if (!member) return null;
+    schoolId = member.schoolId;
+  }
+
   if (role === "SCHOOL_ADMIN" && schoolId) {
     const [classCount, userCount] = await Promise.all([
       prisma.classRoom.count({ where: { schoolId } }),
@@ -193,11 +236,13 @@ async function DashboardBody({
     ]);
     return (
       <Reveal delay={0.1}>
+        <DirectionDashboard schoolId={schoolId} />
+        <h2 className="mb-3 mt-8 font-display text-lg font-bold">PÃ©dagogie en ligne</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <Card>
             <CardContent className="pt-6">
               <p className="text-3xl font-bold text-primary">{classCount}</p>
-              <p className="text-sm text-muted-foreground">Classes</p>
+              <p className="text-sm text-muted-foreground">Cours en ligne</p>
             </CardContent>
           </Card>
           <Card>

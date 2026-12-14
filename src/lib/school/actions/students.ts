@@ -23,11 +23,13 @@ import {
   linkStudentAccount,
   regenerateParentToken,
   removeGuardian,
+  setStudentPhoto,
   updateStudent,
   withdrawEnrollment,
 } from "@/lib/school/services/students";
 import { importStudentsCsv, type ImportReport } from "@/lib/school/services/import";
 import { ValidationError } from "@/lib/school/member";
+import { uploadImage } from "@/lib/school/upload";
 
 export async function createStudentAction(_prev: unknown, formData: FormData): Promise<ActionResult> {
   let createdId: string | null = null;
@@ -171,5 +173,26 @@ export async function importCsvAction(_prev: unknown, formData: FormData): Promi
         ? `${report.valid} ligne(s) valide(s), ${report.issues.length} problème(s).`
         : `${report.created} élève(s) créé(s), ${report.enrolled} inscrit(s).`,
     };
+  });
+}
+
+/** Photo d'identité : image JPEG/PNG/WebP de 2 Mo maximum (vérifiée côté serveur). */
+export async function uploadStudentPhotoAction(_prev: unknown, formData: FormData): Promise<ActionResult> {
+  return handleAction(async () => {
+    const member = await requireSchoolMember(PERM.SCOLARITE);
+    const studentId = idArg(str(formData, "studentId"));
+    const url = await uploadImage(formData.get("photo"), `eleves/${member.schoolId}`);
+    await setStudentPhoto(member, studentId, url);
+    revalidatePath(`/gestion/eleves/${studentId}`);
+    return { ok: true, message: "Photo enregistrée." };
+  });
+}
+
+export async function removeStudentPhotoAction(studentId: string): Promise<ActionResult> {
+  return handleAction(async () => {
+    const member = await requireSchoolMember(PERM.SCOLARITE);
+    await setStudentPhoto(member, idArg(studentId), null);
+    revalidatePath(`/gestion/eleves/${studentId}`);
+    return { ok: true, message: "Photo retirée." };
   });
 }

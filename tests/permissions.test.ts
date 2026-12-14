@@ -137,6 +137,9 @@ describe("cloisonnement entre écoles", () => {
         firstNames: "X",
         sex: "M",
         nationality: "Camerounaise",
+        birthDate: undefined,
+        birthPlace: undefined,
+        notes: undefined,
         status: "ACTIF",
       })
     );
@@ -149,9 +152,9 @@ describe("cloisonnement entre écoles", () => {
   });
   it("l'économe A ne peut pas encaisser ni annuler pour l'école B", async () => {
     await expectDenied(
-      recordPayment(fx.A.accountant, { studentId: fx.B.studentId, amount: 5000, paidAt: "2026-12-01", method: "ESPECES" })
+      recordPayment(fx.A.accountant, { studentId: fx.B.studentId, amount: 5000, paidAt: "2026-12-01", method: "ESPECES", reference: undefined, note: undefined })
     );
-    const pB = await recordPayment(fx.B.accountant, { studentId: fx.B.studentId, amount: 5000, paidAt: "2026-12-01", method: "ESPECES" });
+    const pB = await recordPayment(fx.B.accountant, { studentId: fx.B.studentId, amount: 5000, paidAt: "2026-12-01", method: "ESPECES", reference: undefined, note: undefined });
     await expectDenied(voidPayment(fx.A.accountant, pB.id, "test"));
     const still = await prisma.feePayment.findUniqueOrThrow({ where: { id: pB.id } });
     expect(still.voidedAt).toBeNull();
@@ -235,7 +238,7 @@ describe("enseignant : uniquement ses matières", () => {
   });
   it("le secrétariat ne peut pas encaisser (défense en profondeur dans le service)", async () => {
     await expectDenied(
-      recordPayment(fx.A.secretary, { studentId: fx.A.studentId, amount: 1000, paidAt: "2026-12-01", method: "ESPECES" })
+      recordPayment(fx.A.secretary, { studentId: fx.A.studentId, amount: 1000, paidAt: "2026-12-01", method: "ESPECES", reference: undefined, note: undefined })
     );
   });
 });

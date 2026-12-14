@@ -1,6 +1,6 @@
 "use server";
 
-import { headers } from "next/headers";
+import { appOrigin } from "@/lib/school/origin";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireSchoolMember } from "@/lib/school/access";
@@ -18,14 +18,6 @@ import {
 } from "@/lib/billing/subscription";
 import { prisma } from "@/lib/prisma";
 
-async function appOrigin(): Promise<string> {
-  const fromEnv = process.env.APP_URL ?? process.env.AUTH_URL ?? process.env.NEXTAUTH_URL;
-  if (fromEnv) return new URL(fromEnv).origin;
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  return `${proto}://${host}`;
-}
 
 /** Démarre le paiement d'une offre : crée l'intention, puis redirige vers la page de paiement. */
 export async function startSubscriptionAction(_prev: unknown, formData: FormData): Promise<ActionResult> {

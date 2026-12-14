@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   allocatePayments,
+  amountInWords,
   applyDiscounts,
   collectionRate,
   computeStudentBalance,
@@ -113,5 +114,25 @@ describe("échéances, recouvrement, formats", () => {
     expect(formatXAF(0)).toBe("0 FCFA");
     expect(formatXAF(1234567)).toBe("1 234 567 FCFA");
     expect(formatReceiptNumber(2026, 42)).toBe("REC-2026-000042");
+  });
+});
+
+describe("montant en lettres (reÃ§us)", () => {
+  it.each([
+    [1, "un"],
+    [21, "vingt et un"],
+    [71, "soixante et onze"],
+    [80, "quatre-vingts"],
+    [91, "quatre-vingt-onze"],
+    [200, "deux cents"],
+    [250, "deux cent cinquante"],
+    [1000, "mille"],
+    [2000, "deux mille"],
+    [25000, "vingt-cinq mille"],
+    [125000, "cent vingt-cinq mille"],
+    [200000, "deux cent mille"],
+    [1500000, "un million cinq cent mille"],
+  ])("%i â†’ %s", (n, words) => {
+    expect(amountInWords(n)).toBe(words);
   });
 });

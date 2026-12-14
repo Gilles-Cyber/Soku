@@ -126,3 +126,22 @@ export async function getPortalData(studentId: string) {
 }
 
 export type PortalData = Awaited<ReturnType<typeof getPortalData>>;
+
+/**
+ * Accès en lecture d'un utilisateur connecté à UN élève :
+ * parent lié, élève lui-même, ou personnel de la même école ayant la permission demandée.
+ */
+export async function canUserViewStudent(
+  userId: string,
+  studentId: string,
+  staffRoles: readonly string[]
+): Promise<boolean> {
+  const [user, student] = await Promise.all([
+    prisma.user.findUnique({ where: { id: userId }, select: { id: true, role: true, schoolId: true } }),
+    prisma.student.findUnique({ where: { id: studentId }, select: { id: true, schoolId: true, userId: true } }),
+  ]);
+  if (!user || !student) return false;
+  if (user.role === "STUDENT") return student.userId === user.id;
+  if (user.role === "PARENT") return (await parentStudentIds(user.id)).includes(student.id);
+  return staffRoles.includes(user.role) && user.schoolId === student.schoolId;
+}

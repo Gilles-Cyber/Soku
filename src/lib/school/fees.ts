@@ -225,3 +225,47 @@ export const PAYMENT_METHOD_LABEL = {
   ORANGE_MONEY: "Orange Money",
   VIREMENT: "Virement bancaire",
 } as const;
+
+const UNITS = [
+  "zÃ©ro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf",
+  "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize",
+];
+const TENS = ["", "dix", "vingt", "trente", "quarante", "cinquante", "soixante"];
+
+function below100(n: number): string {
+  if (n < 17) return UNITS[n];
+  if (n < 20) return `dix-${UNITS[n - 10]}`;
+  if (n < 70) {
+    const t = Math.floor(n / 10);
+    const u = n % 10;
+    if (u === 0) return TENS[t];
+    return u === 1 ? `${TENS[t]} et un` : `${TENS[t]}-${UNITS[u]}`;
+  }
+  if (n < 80) return n === 71 ? "soixante et onze" : `soixante-${below100(n - 60)}`;
+  if (n === 80) return "quatre-vingts";
+  return `quatre-vingt-${below100(n - 80)}`;
+}
+
+function below1000(n: number): string {
+  const h = Math.floor(n / 100);
+  const r = n % 100;
+  const head = h === 0 ? "" : h === 1 ? "cent" : `${UNITS[h]} cent${r === 0 ? "s" : ""}`;
+  if (r === 0) return head || "zÃ©ro";
+  return head ? `${head} ${below100(r)}` : below100(r);
+}
+
+/** Montant entier en toutes lettres (orthographe traditionnelle) : 125000 â†’ Â« cent vingt-cinq mille Â». */
+export function amountInWords(amount: number): string {
+  if (!Number.isInteger(amount) || amount < 0) throw new Error("Montant entier positif attendu");
+  if (amount === 0) return "zÃ©ro";
+  const parts: string[] = [];
+  const billions = Math.floor(amount / 1_000_000_000);
+  const millions = Math.floor((amount % 1_000_000_000) / 1_000_000);
+  const thousands = Math.floor((amount % 1_000_000) / 1000);
+  const rest = amount % 1000;
+  if (billions) parts.push(`${below1000(billions)} milliard${billions > 1 ? "s" : ""}`);
+  if (millions) parts.push(`${below1000(millions)} million${millions > 1 ? "s" : ""}`);
+  if (thousands) parts.push(thousands === 1 ? "mille" : `${below1000(thousands).replace(/cents$/, "cent")} mille`);
+  if (rest) parts.push(below1000(rest));
+  return parts.join(" ");
+}

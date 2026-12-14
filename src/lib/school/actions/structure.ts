@@ -33,6 +33,8 @@ import {
   upsertSubject,
 } from "@/lib/school/services/structure";
 import { requireActiveYear } from "@/lib/school/services/common";
+import { uploadImage } from "@/lib/school/upload";
+import { prisma } from "@/lib/prisma";
 
 const ok = (message: string): ActionResult => ({ ok: true, message });
 
@@ -174,5 +176,16 @@ export async function saveCouncilAction(input: unknown): Promise<ActionResult> {
     await saveCouncilDecisions(member, parsed);
     revalidatePath(`/gestion/bulletins`);
     return ok("Décisions du conseil enregistrées.");
+  });
+}
+
+/** Logo de l'établissement (en-tête des bulletins, reçus, cartes). */
+export async function uploadSchoolLogoAction(_prev: unknown, formData: FormData): Promise<ActionResult> {
+  return handleAction(async () => {
+    const member = await requireSchoolMember(PERM.STRUCTURE);
+    const url = await uploadImage(formData.get("logo"), `logos/${member.schoolId}`);
+    await prisma.school.update({ where: { id: member.schoolId }, data: { logoUrl: url } });
+    revalidatePath("/gestion/parametres");
+    return ok("Logo enregistré.");
   });
 }

@@ -126,3 +126,27 @@ export function Field({
     </div>
   );
 }
+
+export function NoActiveYear({ canCreate }: { canCreate: boolean }) {
+  return (
+    <EmptyState>
+      Aucune année scolaire active.{" "}
+      {canCreate ? (
+        <Link href="/gestion/structure" className="font-medium text-primary underline">
+          Créer l&apos;année scolaire
+        </Link>
+      ) : (
+        "Demandez à la direction de créer l'année scolaire."
+      )}
+    </EmptyState>
+  );
+}
+
+export function Notice({ tone = "info", children }: { tone?: "info" | "success" | "warning"; children: React.ReactNode }) {
+  const styles = {
+    info: "border-accent/30 bg-accent/5",
+    success: "border-secondary/40 bg-secondary/10",
+    warning: "border-gold-500/40 bg-gold-400/10",
+  }[tone];
+  return <div className={cn("mb-4 rounded-lg border px-4 py-3 text-sm text-foreground", styles)}>{children}</div>;
+}
