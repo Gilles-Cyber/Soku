@@ -117,7 +117,7 @@ describe("échéances, recouvrement, formats", () => {
   });
 });
 
-describe("montant en lettres (reÃ§us)", () => {
+describe("montant en lettres (reçus)", () => {
   it.each([
     [1, "un"],
     [21, "vingt et un"],
@@ -132,7 +132,7 @@ describe("montant en lettres (reÃ§us)", () => {
     [125000, "cent vingt-cinq mille"],
     [200000, "deux cent mille"],
     [1500000, "un million cinq cent mille"],
-  ])("%i â†’ %s", (n, words) => {
+  ])("%i → %s", (n, words) => {
     expect(amountInWords(n)).toBe(words);
   });
 });

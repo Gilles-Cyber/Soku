@@ -1066,11 +1066,11 @@ model SubscriptionPayment {
   plan                  SchoolPlan
   /// Montant en FCFA (entier).
   amount                Int
-  /// Notre rÃ©fÃ©rence (unique), aussi transmise au prestataire dans metadata.
+  /// Notre référence (unique), aussi transmise au prestataire dans metadata.
   reference             String                    @unique
   /// "saspay" ou "test".
   provider              String
-  /// Identifiant de la session de paiement hÃ©bergÃ©e (SasPay) â€” clÃ© d'idempotence.
+  /// Identifiant de la session de paiement hébergée (SasPay) — clé d'idempotence.
   providerSessionId     String?                   @unique
   providerTransactionId String?
   status                SubscriptionPaymentStatus @default(PENDING)
@@ -1078,7 +1078,7 @@ model SubscriptionPayment {
   createdAt             DateTime                  @default(now())
   paidAt                DateTime?
   periodEnd             DateTime?
-  /// Montants constatÃ©s Ã  la vÃ©rification (dÃ©bitÃ© au payeur / net reÃ§u).
+  /// Montants constatés à la vérification (débité au payeur / net reçu).
   chargedAmount         Int?
   netAmount             Int?
 

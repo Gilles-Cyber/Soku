@@ -7,19 +7,19 @@ export type Recipient = { studentId: string; student: string; firstNames: string
 
 const TEMPLATES: { label: string; text: string }[] = [
   {
-    label: "RÃ©union des parents",
-    text: "Bonjour {parent}, l'Ã©tablissement {ecole} vous invite Ã  la rÃ©union des parents d'Ã©lÃ¨ves de la classe de {classe}. Merci de votre prÃ©sence.",
+    label: "Réunion des parents",
+    text: "Bonjour {parent}, l'établissement {ecole} vous invite à la réunion des parents d'élèves de la classe de {classe}. Merci de votre présence.",
   },
   {
-    label: "RÃ©sultats disponibles",
-    text: "Bonjour {parent}, les rÃ©sultats de {prenom} ({classe}) sont disponibles. Vous pouvez passer retirer le bulletin au secrÃ©tariat.",
+    label: "Résultats disponibles",
+    text: "Bonjour {parent}, les résultats de {prenom} ({classe}) sont disponibles. Vous pouvez passer retirer le bulletin au secrétariat.",
   },
   { label: "Message libre", text: "Bonjour {parent}, " },
 ];
 
 /**
- * PrÃ©pare des messages WhatsApp individuels (liens wa.me prÃ©remplis, envoyÃ©s depuis le tÃ©lÃ©phone
- * de l'Ã©tablissement â€” aucune API payante). Variables : {parent} {eleve} {prenom} {classe} {ecole}.
+ * Prépare des messages WhatsApp individuels (liens wa.me préremplis, envoyés depuis le téléphone
+ * de l'établissement — aucune API payante). Variables : {parent} {eleve} {prenom} {classe} {ecole}.
  */
 export function WhatsappComposer({ recipients, schoolName }: { recipients: Recipient[]; schoolName: string }) {
   const [text, setText] = useState(TEMPLATES[0].text);
@@ -67,13 +67,13 @@ export function WhatsappComposer({ recipients, schoolName }: { recipients: Recip
         />
       </div>
       <p className="text-sm text-muted-foreground" aria-live="polite">
-        {reachable} parent(s) joignable(s) sur {items.length} Â· {sent.size} ouvert(s)
+        {reachable} parent(s) joignable(s) sur {items.length} · {sent.size} ouvert(s)
       </p>
       <ul className="divide-y divide-border rounded-xl border border-border bg-card">
         {items.map((i) => (
           <li key={i.studentId} className="flex flex-col gap-1 px-4 py-2 text-sm sm:flex-row sm:items-center sm:justify-between">
             <span>
-              <strong>{i.student}</strong> ({i.division}) â€” {i.guardian || "parent non renseignÃ©"}
+              <strong>{i.student}</strong> ({i.division}) — {i.guardian || "parent non renseigné"}
               {i.phone && <span className="ml-1 text-xs text-muted-foreground">{formatCameroonPhone(i.phone)}</span>}
             </span>
             {i.link ? (
@@ -87,7 +87,7 @@ export function WhatsappComposer({ recipients, schoolName }: { recipients: Recip
                 {sent.has(i.studentId) ? "Ouvert" : "Ouvrir WhatsApp"}
               </a>
             ) : (
-              <span className="text-xs text-muted-foreground">Pas de numÃ©ro valide</span>
+              <span className="text-xs text-muted-foreground">Pas de numéro valide</span>
             )}
           </li>
         ))}

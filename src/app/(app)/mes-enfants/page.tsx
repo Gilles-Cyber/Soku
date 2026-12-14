@@ -24,10 +24,10 @@ export default async function MyChildrenPage() {
   });
   return (
     <div className="mx-auto max-w-4xl">
-      <PageHeader title="Mes enfants" description="Notes, bulletins, absences, discipline, emploi du temps et frais de scolaritÃ©." />
+      <PageHeader title="Mes enfants" description="Notes, bulletins, absences, discipline, emploi du temps et frais de scolarité." />
       {children.length === 0 ? (
         <EmptyState>
-          Aucun enfant n&apos;est encore liÃ© Ã  votre compte. Communiquez l&apos;adresse email de votre compte au secrÃ©tariat de l&apos;Ã©tablissement.
+          Aucun enfant n&apos;est encore lié à votre compte. Communiquez l&apos;adresse email de votre compte au secrétariat de l&apos;établissement.
         </EmptyState>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
@@ -39,7 +39,7 @@ export default async function MyChildrenPage() {
             >
               <p className="font-semibold">{fullName(c)}</p>
               <p className="text-sm text-muted-foreground">
-                {c.school.name} Â· {c.enrollments[0]?.division.name ?? "non inscrit(e)"}
+                {c.school.name} · {c.enrollments[0]?.division.name ?? "non inscrit(e)"}
               </p>
             </Link>
           ))}

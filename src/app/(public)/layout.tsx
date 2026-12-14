@@ -3,11 +3,11 @@ import { LogoBadge } from "@/components/brand/logo-mark";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false, nocache: true },
-  // Le jeton du lien ne doit pas fuiter vers des sites tiers via l'en-tÃªte Referer.
+  // Le jeton du lien ne doit pas fuiter vers des sites tiers via l'en-tête Referer.
   referrer: "no-referrer",
 };
 
-/** Pages publiques Ã  jeton (portail parent sans compte, vÃ©rification de carte). */
+/** Pages publiques à jeton (portail parent sans compte, vérification de carte). */
 export default function PublicTokenLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-full bg-background print:bg-white">

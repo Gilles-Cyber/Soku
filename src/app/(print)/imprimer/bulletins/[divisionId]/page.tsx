@@ -7,7 +7,7 @@ import { BulletinSheet } from "@/components/gestion/bulletin-sheet";
 
 export const metadata = { title: "Bulletins" };
 
-/** Bulletins d'une classe (un par page A4) ou d'un seul Ã©lÃ¨ve (?eleve=). */
+/** Bulletins d'une classe (un par page A4) ou d'un seul élève (?eleve=). */
 export default async function PrintBulletinsPage({ params, searchParams }: PageProps<"/imprimer/bulletins/[divisionId]">) {
   const { divisionId } = await params;
   const sp = await searchParams;
@@ -17,7 +17,7 @@ export default async function PrintBulletinsPage({ params, searchParams }: PageP
   const data = await buildClassBulletins(member.schoolId, division.id, period);
   const only = typeof sp.eleve === "string" ? sp.eleve : null;
   const students = only ? data.students.filter((s) => s.id === only) : data.students;
-  if (students.length === 0) return <p className="text-center text-sm">Aucun Ã©lÃ¨ve.</p>;
+  if (students.length === 0) return <p className="text-center text-sm">Aucun élève.</p>;
   return (
     <>
       {students.map((s) => (

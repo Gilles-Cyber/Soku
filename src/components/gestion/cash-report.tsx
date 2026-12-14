@@ -6,7 +6,7 @@ type Report = Awaited<ReturnType<typeof dailyCashReport>>;
 
 const cell = "border border-border px-2 py-1 print:border-black";
 
-/** Journal de caisse du jour (Ã©cran et impression). */
+/** Journal de caisse du jour (écran et impression). */
 export function CashReport({ report }: { report: Report }) {
   return (
     <div className="space-y-4 text-sm">
@@ -24,7 +24,7 @@ export function CashReport({ report }: { report: Report }) {
             ))}
             <tr className="font-bold">
               <th scope="row" className={`${cell} text-left`}>
-                Total encaissÃ© ({report.count})
+                Total encaissé ({report.count})
               </th>
               <td className={`${cell} text-right tabular-nums`}>{formatXAF(report.total)}</td>
             </tr>
@@ -35,7 +35,7 @@ export function CashReport({ report }: { report: Report }) {
           <tbody>
             {report.byAgent.length === 0 && (
               <tr>
-                <td className={cell}>â€”</td>
+                <td className={cell}>—</td>
               </tr>
             )}
             {report.byAgent.map((a) => (
@@ -51,16 +51,16 @@ export function CashReport({ report }: { report: Report }) {
       </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-max border-collapse">
-          <caption className="mb-1 text-left font-semibold">DÃ©tail des reÃ§us</caption>
+          <caption className="mb-1 text-left font-semibold">Détail des reçus</caption>
           <thead>
             <tr className="bg-muted/60 print:bg-transparent">
-              <th className={cell}>ReÃ§u</th>
-              <th className={cell}>Ã‰lÃ¨ve</th>
+              <th className={cell}>Reçu</th>
+              <th className={cell}>Élève</th>
               <th className={cell}>Classe</th>
               <th className={cell}>Mode</th>
-              <th className={cell}>RÃ©fÃ©rence</th>
+              <th className={cell}>Référence</th>
               <th className={cell}>Montant</th>
-              <th className={cell}>EncaissÃ© par</th>
+              <th className={cell}>Encaissé par</th>
             </tr>
           </thead>
           <tbody>
@@ -77,20 +77,20 @@ export function CashReport({ report }: { report: Report }) {
                 <td className={cell}>
                   {fullName(p.student)} ({p.student.matricule})
                 </td>
-                <td className={cell}>{p.student.enrollments[0]?.division.name ?? "â€”"}</td>
+                <td className={cell}>{p.student.enrollments[0]?.division.name ?? "—"}</td>
                 <td className={cell}>{PAYMENT_METHOD_LABEL[p.method]}</td>
                 <td className={cell}>{p.reference ?? ""}</td>
                 <td className={`${cell} text-right tabular-nums`}>{formatXAF(p.amount)}</td>
                 <td className={cell}>
                   {p.receivedByName}
-                  {p.voidedAt ? " (annulÃ©)" : ""}
+                  {p.voidedAt ? " (annulé)" : ""}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      {report.voidedCount > 0 && <p className="text-xs">{report.voidedCount} reÃ§u(s) annulÃ©(s), exclu(s) des totaux.</p>}
+      {report.voidedCount > 0 && <p className="text-xs">{report.voidedCount} reçu(s) annulé(s), exclu(s) des totaux.</p>}
     </div>
   );
 }

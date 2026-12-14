@@ -22,8 +22,8 @@ export default async function PrintCashPage({ searchParams }: PageProps<"/imprim
       <h1 className="my-3 text-center text-base font-bold uppercase">Journal de caisse du {formatDateFr(report.date)}</h1>
       <CashReport report={report} />
       <div className="mt-8 grid grid-cols-2 gap-6 text-center text-sm">
-        <div className="h-20 border border-black p-1">L&apos;Ã‰conome</div>
-        <div className="h-20 border border-black p-1">Le Chef d&apos;Ã©tablissement</div>
+        <div className="h-20 border border-black p-1">L&apos;Économe</div>
+        <div className="h-20 border border-black p-1">Le Chef d&apos;établissement</div>
       </div>
     </article>
   );

@@ -3,7 +3,7 @@ import { getActiveYear } from "@/lib/school/services/common";
 import { buildClassBulletins } from "@/lib/school/services/bulletins";
 import type { Period } from "@/lib/school/grading";
 
-/** Bulletin d'UN Ã©lÃ¨ve (classe de l'annÃ©e active). L'appelant DOIT avoir vÃ©rifiÃ© l'accÃ¨s Ã  cet Ã©lÃ¨ve. */
+/** Bulletin d'UN élève (classe de l'année active). L'appelant DOIT avoir vérifié l'accès à cet élève. */
 export async function buildStudentBulletin(studentId: string, period: Period) {
   const student = await prisma.student.findUnique({ where: { id: studentId }, select: { id: true, schoolId: true } });
   if (!student) return null;

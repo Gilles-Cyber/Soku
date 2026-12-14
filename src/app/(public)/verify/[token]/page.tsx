@@ -4,9 +4,9 @@ import { findStudentByCardToken } from "@/lib/school/services/portal";
 import { getActiveYear } from "@/lib/school/services/common";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "VÃ©rification de carte scolaire" };
+export const metadata = { title: "Vérification de carte scolaire" };
 
-/** VÃ©rification d'une carte scolaire (QR) : nom, classe, photo et inscription de l'annÃ©e, rien d'autre. */
+/** Vérification d'une carte scolaire (QR) : nom, classe, photo et inscription de l'année, rien d'autre. */
 export default async function VerifyCardPage({ params }: PageProps<"/verify/[token]">) {
   const { token } = await params;
   const student = await findStudentByCardToken(token);
@@ -35,11 +35,11 @@ export default async function VerifyCardPage({ params }: PageProps<"/verify/[tok
       {valid ? (
         <>
           <p className="mt-1">Classe : {enrollment.division.name}</p>
-          <p className="mt-4 rounded-lg bg-secondary/15 px-3 py-2 font-semibold text-secondary">Inscrit(e) pour l&apos;annÃ©e {year!.name}</p>
+          <p className="mt-4 rounded-lg bg-secondary/15 px-3 py-2 font-semibold text-secondary">Inscrit(e) pour l&apos;année {year!.name}</p>
         </>
       ) : (
         <p className="mt-4 rounded-lg bg-destructive/10 px-3 py-2 font-semibold text-destructive">
-          Aucune inscription valide pour l&apos;annÃ©e en cours.
+          Aucune inscription valide pour l&apos;année en cours.
         </p>
       )}
     </div>

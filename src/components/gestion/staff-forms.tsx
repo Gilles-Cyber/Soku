@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 
-/** CrÃ©ation d'un compte du personnel : le mot de passe temporaire n'est affichÃ© qu'une fois. */
+/** Création d'un compte du personnel : le mot de passe temporaire n'est affiché qu'une fois. */
 export function StaffCreateForm() {
   const [state, action, pending] = useActionState(createStaffAction, null);
   return (
@@ -26,34 +26,34 @@ export function StaffCreateForm() {
         </div>
         <div>
           <label htmlFor="st-role" className="mb-1 block text-sm font-medium">
-            RÃ´le
+            Rôle
           </label>
           <Select id="st-role" name="role" defaultValue="TEACHER">
             <option value="TEACHER">Enseignant</option>
-            <option value="SECRETARY">SecrÃ©tariat</option>
-            <option value="ACCOUNTANT">Ã‰conome / intendant</option>
+            <option value="SECRETARY">Secrétariat</option>
+            <option value="ACCOUNTANT">Économe / intendant</option>
             <option value="SCHOOL_ADMIN">Direction (admin)</option>
           </Select>
         </div>
         <div>
           <label htmlFor="st-subjects" className="mb-1 block text-sm font-medium">
-            MatiÃ¨res (enseignant, facultatif)
+            Matières (enseignant, facultatif)
           </label>
-          <Input id="st-subjects" name="subjects" placeholder="MathÃ©matiques, Physique" maxLength={300} />
+          <Input id="st-subjects" name="subjects" placeholder="Mathématiques, Physique" maxLength={300} />
         </div>
       </div>
       <Button type="submit" disabled={pending}>
-        {pending ? "CrÃ©ationâ€¦" : "CrÃ©er le compte"}
+        {pending ? "Création…" : "Créer le compte"}
       </Button>
       <div aria-live="polite">
         {state && !state.ok && <p className="text-sm text-destructive">{state.error}</p>}
         {state?.ok && state.data && (
           <div className="rounded-lg border border-secondary/40 bg-secondary/10 p-3 text-sm">
             <p>
-              Compte crÃ©Ã© pour <strong>{state.data.email}</strong>. Mot de passe temporaire (affichÃ© une seule fois) :
+              Compte créé pour <strong>{state.data.email}</strong>. Mot de passe temporaire (affiché une seule fois) :
             </p>
             <p className="my-2 select-all font-mono text-base font-bold">{state.data.temporaryPassword}</p>
-            <p className="text-xs text-muted-foreground">Transmettez-le en main propre : la personne devra le changer Ã  sa premiÃ¨re connexion.</p>
+            <p className="text-xs text-muted-foreground">Transmettez-le en main propre : la personne devra le changer à sa première connexion.</p>
           </div>
         )}
       </div>
@@ -73,7 +73,7 @@ export function ResetPasswordButton({ userId, name }: { userId: string; name: st
         variant="ghost"
         disabled={pending}
         onClick={() => {
-          if (!window.confirm(`RÃ©initialiser le mot de passe de ${name} ?`)) return;
+          if (!window.confirm(`Réinitialiser le mot de passe de ${name} ?`)) return;
           start(async () => {
             const res = await resetStaffPasswordAction(userId);
             if (res.ok && res.data) {
@@ -83,7 +83,7 @@ export function ResetPasswordButton({ userId, name }: { userId: string; name: st
           });
         }}
       >
-        RÃ©initialiser le mot de passe
+        Réinitialiser le mot de passe
       </Button>
       <span aria-live="polite" className="text-xs">
         {result && (

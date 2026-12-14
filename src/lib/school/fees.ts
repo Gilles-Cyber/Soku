@@ -227,7 +227,7 @@ export const PAYMENT_METHOD_LABEL = {
 } as const;
 
 const UNITS = [
-  "zÃ©ro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf",
+  "zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf",
   "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize",
 ];
 const TENS = ["", "dix", "vingt", "trente", "quarante", "cinquante", "soixante"];
@@ -250,14 +250,14 @@ function below1000(n: number): string {
   const h = Math.floor(n / 100);
   const r = n % 100;
   const head = h === 0 ? "" : h === 1 ? "cent" : `${UNITS[h]} cent${r === 0 ? "s" : ""}`;
-  if (r === 0) return head || "zÃ©ro";
+  if (r === 0) return head || "zéro";
   return head ? `${head} ${below100(r)}` : below100(r);
 }
 
-/** Montant entier en toutes lettres (orthographe traditionnelle) : 125000 â†’ Â« cent vingt-cinq mille Â». */
+/** Montant entier en toutes lettres (orthographe traditionnelle) : 125000 → « cent vingt-cinq mille ». */
 export function amountInWords(amount: number): string {
   if (!Number.isInteger(amount) || amount < 0) throw new Error("Montant entier positif attendu");
-  if (amount === 0) return "zÃ©ro";
+  if (amount === 0) return "zéro";
   const parts: string[] = [];
   const billions = Math.floor(amount / 1_000_000_000);
   const millions = Math.floor((amount % 1_000_000_000) / 1_000_000);

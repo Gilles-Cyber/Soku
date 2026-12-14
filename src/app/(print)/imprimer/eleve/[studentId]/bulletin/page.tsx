@@ -8,7 +8,7 @@ import { BulletinSheet } from "@/components/gestion/bulletin-sheet";
 
 export const metadata = { title: "Bulletin" };
 
-/** Bulletin d'un Ã©lÃ¨ve pour son parent liÃ©, l'Ã©lÃ¨ve lui-mÃªme ou la direction / le secrÃ©tariat. */
+/** Bulletin d'un élève pour son parent lié, l'élève lui-même ou la direction / le secrétariat. */
 export default async function StudentBulletinPage({ params, searchParams }: PageProps<"/imprimer/eleve/[studentId]/bulletin">) {
   const { studentId } = await params;
   const sp = await searchParams;

@@ -7,7 +7,7 @@ import { EmptyState, PageHeader } from "@/components/gestion/ui";
 
 export const metadata = { title: "Mon bulletin" };
 
-/** Espace Ã©lÃ¨ve : ses notes, bulletins, absences et emploi du temps (lecture seule). */
+/** Espace élève : ses notes, bulletins, absences et emploi du temps (lecture seule). */
 export default async function MySpacePage() {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
@@ -16,7 +16,7 @@ export default async function MySpacePage() {
     return (
       <div className="mx-auto max-w-3xl">
         <PageHeader title="Mon bulletin" />
-        <EmptyState>Ton compte n&apos;est pas encore reliÃ© Ã  ta fiche d&apos;Ã©lÃ¨ve. Demande au secrÃ©tariat de ton Ã©tablissement.</EmptyState>
+        <EmptyState>Ton compte n&apos;est pas encore relié à ta fiche d&apos;élève. Demande au secrétariat de ton établissement.</EmptyState>
       </div>
     );
   }

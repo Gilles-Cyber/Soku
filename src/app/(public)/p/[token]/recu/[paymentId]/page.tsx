@@ -5,14 +5,14 @@ import { ReceiptSheet } from "@/components/gestion/receipt-sheet";
 import { PrintButton } from "@/components/gestion/print-button";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "ReÃ§u" };
+export const metadata = { title: "Reçu" };
 
 export default async function ParentTokenReceiptPage({ params }: PageProps<"/p/[token]/recu/[paymentId]">) {
   const { token, paymentId } = await params;
   const student = await findStudentByParentToken(token);
   if (!student) notFound();
   const data = await loadReceipt(paymentId);
-  // Le reÃ§u doit appartenir Ã  l'Ã©lÃ¨ve de ce lien.
+  // Le reçu doit appartenir à l'élève de ce lien.
   if (!data || data.student.id !== student.id) notFound();
   return (
     <>
