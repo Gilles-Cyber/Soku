@@ -117,7 +117,7 @@ Sans clés SasPay, l'écran affiche « **Mode test — aucun paiement réel** »
 
 ## Déploiement
 
-Vercel + Supabase comme aujourd'hui : `vercel-build` applique les migrations (`prisma migrate deploy`, dont `gestion_etablissement`) puis construit. Ajouter les nouvelles variables (`APP_URL`, `SASPAY_*`) dans Vercel. Les actions serveur acceptent jusqu'à ~2 Mo (envoi de photos, `next.config.ts`).
+Vercel + Supabase comme aujourd'hui : `vercel-build` génère le client Prisma, applique les migrations (`prisma migrate deploy`, dont `gestion_etablissement`) **uniquement pour un déploiement de production** (`VERCEL_ENV=production`), puis construit. Les prévisualisations de pull request ne modifient jamais la base. Ajouter les nouvelles variables (`APP_URL`, `SASPAY_*`) dans Vercel. Les actions serveur acceptent jusqu'à ~2 Mo (envoi de photos, `next.config.ts`).
 
 ## À vérifier avant la mise en production
 
@@ -139,7 +139,7 @@ Vercel + Supabase comme aujourd'hui : `vercel-build` applique les migrations (`p
 2. Dans **Project Settings > Data API / API Keys** : `SUPABASE_URL` et `SUPABASE_SERVICE_ROLE_KEY`.
 3. Dans **Storage**, créer un bucket **public** nommé `soku-uploads`.
 4. Mettre ces 4 variables dans `.env` en local et dans Vercel (*Settings > Environment Variables*).
-5. Créer les tables : `npm run db:migrate`. Sur Vercel, c'est fait automatiquement à chaque déploiement (script `vercel-build`) — il suffit de redéployer.
+5. Créer les tables : `npm run db:migrate`. Sur Vercel, c'est fait automatiquement à chaque déploiement de production (script `vercel-build`) — il suffit de redéployer la production.
 6. Ajouter `CRON_SECRET` dans Vercel (`openssl rand -base64 32`) : une tâche planifiée quotidienne (`vercel.json` → `/api/cron/keep-alive`) fait une requête légère à la base pour que Supabase ne remette pas le projet en pause.
 7. (Optionnel) Comptes de démo : `npm run db:seed`, lancé une fois en local avec le `.env` pointant sur la nouvelle base.
 
